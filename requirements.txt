@@ -2,6 +2,7 @@ flask>=3.0
 gunicorn>=22.0
 requests>=2.28
 folium>=0.14
+truststore>=0.10
 shapely>=2.0
 matplotlib>=3.6
 contextily>=1.3

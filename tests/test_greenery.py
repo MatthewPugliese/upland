@@ -35,6 +35,22 @@ class GreeneryTests(unittest.TestCase):
         self.assertEqual(report["checked"], 2)
         self.assertEqual(report["planted"], 1)
         self.assertIn("Maple", report["note"])
+        self.assertIn("10 December 2026", report["note"])
+
+    def test_a_christmas_tree_counts_as_a_plant(self):
+        structs = {
+            "1": [
+                {"buildingName": "Town House", "buildingType": "residential"},
+                {"buildingName": "Christmas Tree", "buildingType": "decoration"},
+            ],
+        }
+        props = [{"id": "1", "address": "1 A St"}]
+        with patch.object(what_if, "get_cached_structures", return_value=structs), \
+             patch.object(what_if, "get_cached_props", return_value=props), \
+             patch.object(what_if, "load_owned_ids", return_value={"1"}):
+            report = what_if.greenery_report("Dongan Hills")
+        self.assertEqual(report["gaps"], [])
+        self.assertEqual(report["planted"], 1)
 
     def test_says_when_ownership_is_missing(self):
         with patch.object(what_if, "get_cached_structures", return_value={}), \

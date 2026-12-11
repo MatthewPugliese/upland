@@ -176,6 +176,9 @@ def get_spark_cost(structure_name: Optional[str]) -> Optional[dict]:
         max_stack = profile["max"]
         min_up2 = (STRUCTURES.get(name) or {}).get("min_up2")
     else:
+        # No measured profile and no catalog size: a store hour figure is a different unit.
+        if name not in STRUCTURES:
+            return None
         fb = _fallback_profile(name)
         step, min_stack, max_stack = fb["step"], fb["min"], fb["max"]
         min_up2 = fb.get("min_up2")

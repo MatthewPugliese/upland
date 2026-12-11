@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Earnings results — UplandScope{% endblock %}
+
+{% block head %}
+<style>
+    .results-header {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+    .stat-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 14px 16px;
+        text-align: center;
+    }
+    .stat-card .value {
+        font-size: 22px;
+        font-weight: 700;
+        color: #1a1a2e;
+    }
+    .stat-card .label {
+        font-size: 11px;
+        color: #888;
+        margin-top: 2px;
+    }
+    .stat-card.highlight {
+        background: #EBF5FB;
+        border: 1px solid #AED6F1;
+    }
+    .stat-card.highlight .value { color: #1B4F72; }
+    .comparison {
+        background: #EBF5FB;
+        border: 1px solid #AED6F1;
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        color: #1B4F72;
+    }
+    .plan-card {
+        background: white;
+        border: 1px solid #eee;
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 10px;
+    }
+    .plan-card h3 {
+        margin: 0 0 8px;
+        font-size: 16px;
+    }
+    .plan-card p { margin: 4px 0; color: #444; }
+    .plan-card .muted { color: #888; font-size: 13px; }
+    .kind {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 10px;
+        border-radius: 12px;
+        margin-bottom: 8px;
+    }
+    .kind-upgrade { background: #D5F5E3; color: #196F3D; }
+    .kind-finish { background: #D6EAF8; color: #1B4F72; }
+    .kind-mixed { background: #FDEBD0; color: #CA6F1E; }
+    .kind-base { background: #F4F6F7; color: #566573; }
+    .back-link { display: inline-block; margin-bottom: 12px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<p class="back-link"><a href="/earnings">← New search</a></p>
+<div class="card">
+    <h2>Earnings for {{ page.source }}</h2>
+    <div class="results-header">
+        {% if page.upx_on_chain %}
+        <div class="stat-card">
+            <div class="value">{{ page.upx_on_chain }}</div>
+            <div class="label">UPX on chain</div>
+        </div>
+        {% endif %}
+        <div class="stat-card highlight">
+            <div class="value">{{ page.budget }}</div>
+            <div class="label">Budget UPX</div>
+        </div>
+        <div class="stat-card">
+            <div class="value">{{ page.rate_pct }}%</div>
+            <div class="label">Season rate</div>
+        </div>
+        <div class="stat-card">
+            <div class="value">{{ page.owned_count }}</div>
+            <div class="label">Properties</div>
+        </div>
+        <div class="stat-card">
+            <div class="value">{{ page.candidate_count }}</div>
+            <div class="label">Priced</div>
+        </div>
+    </div>
+
+    {% for note in page.notes %}
+    <p class="field-note">{{ note }}</p>
+    {% endfor %}
+
+    {% if page.comparison %}
+    <div class="comparison" id="comparison">{{ page.comparison }}</div>
+    {% endif %}
+
+    {% if not page.plans %}
+    <p>No mint or buy inside this budget raises annual UPX.</p>
+    {% if page.empty_hint %}<p class="field-note">{{ page.empty_hint }}</p>{% endif %}
+    {% else %}
+    <p>{{ page.plans|length }} options, highest annual increase first.</p>
+    {% for plan in page.plans %}
+    <article class="plan-card">
+        <div class="kind kind-{{ plan.kind }}">{{ plan.kind }}</div>
+        <h3>{{ plan.title }}</h3>
+        <p>Spend {{ plan.cost }} UPX. Annual {{ plan.annual_before }} → {{ plan.annual_after }} (+{{ plan.delta }}).</p>
+        {% if plan.payback %}
+        <p>{{ plan.monthly }} UPX more per month. Payback {{ plan.payback }} years.</p>
+        {% endif %}
+        {% if plan.one_time %}
+        <p>One-time collection bonus: {{ plan.one_time }} UPX. That bonus is paid once and is separate from the annual figure.</p>
+        {% endif %}
+        {% for note in plan.notes %}
+        <p>{{ note }}</p>
+        {% endfor %}
+        <ul>
+            {% for buy in plan.purchases %}
+            <li>{{ buy.source }} {{ buy.label }} ({{ buy.id }}) for {{ buy.cost }} UPX</li>
+            {% endfor %}
+        </ul>
+        {% if plan.estimated %}
+        <p class="muted">Yield for this plan uses an estimated mint or the public yield.</p>
+        {% endif %}
+        {% if plan.capped %}
+        <p class="muted">The collection search hit its limit, so this ranking can miss a better slotting.</p>
+        {% endif %}
+        <p class="muted">UPX left: {{ plan.left }}</p>
+    </article>
+    {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}

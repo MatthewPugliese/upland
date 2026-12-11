@@ -16,6 +16,7 @@ from pathlib import Path
 from score_calculator import (
     CACHE_DIR,
     SU_TARGETS,
+    _lookup,
     _safe_name,
     compute_score,
     get_cached_props,
@@ -926,6 +927,7 @@ _PLANT_NAMES = {
     "weeping willow", "weeping willow tree",
     "roses", "rose", "rose bush",
     "tulips", "tulip",
+    "christmas tree",
 }
 
 
@@ -938,7 +940,7 @@ def _is_plant(building: dict) -> bool:
 def _is_home(building: dict) -> bool:
     if (building.get("buildingType") or "").strip().casefold() == "residential":
         return True
-    info = STRUCTURES.get(building.get("buildingName") or "") or {}
+    info = _lookup(building.get("buildingName") or "") or {}
     return info.get("type") == "residential"
 
 
@@ -982,6 +984,8 @@ def greenery_report(hood_name: str) -> dict:
     note = (
         f"{len(gaps)} of {checked} owned homes have no plant model stored. "
         f"Cold-zone plants for New York are {', '.join(plants)}. "
+        "Upland said on 10 December 2026 that greenery will weigh more when attracting Residents. "
+        "The new weights are not published, so this list is still the homes with no stored plant. "
         "This reads the structures cache. A plant that is not stored as a placed model is not counted."
     )
     return {

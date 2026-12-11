@@ -14,6 +14,15 @@ from known_builds import apply_missing_builds
 from structure_cache import load_preferred_structures
 from structure_fitter import STRUCTURES, best_service_for_zone
 
+
+def placed_structure(name: str) -> dict:
+    """Stats for a building already on a lot. Store drops are not fitter offers."""
+    webapp = str(Path(__file__).resolve().parent.parent / "webapp")
+    if webapp not in sys.path:
+        sys.path.insert(0, webapp)
+    from score_calculator import _lookup
+    return _lookup(name) or {}
+
 SCRIPT_DIR = Path(__file__).resolve().parent
 CACHE_DIR = SCRIPT_DIR / "cache"
 
@@ -140,7 +149,7 @@ def compute_lu_balance(structures: dict, user_ids: set = None) -> dict:
             name = s.get("buildingName", "")
             if not name:
                 continue
-            info = STRUCTURES.get(name, {})
+            info = placed_structure(name)
             total_lu += info.get("living_units", 0)
             su = info.get("su", 0)
             total_su += su
@@ -211,7 +220,7 @@ def auto_recommend(prop_id: str, up2: float, width_up: float, depth_up: float,
     if _rule:
         action, desc = _rule
         current_names = [s.get("buildingName", "") for s in current_structs if s.get("buildingName")]
-        current_su = sum(STRUCTURES.get(n, {}).get("su", 0) for n in current_names)
+        current_su = sum(placed_structure(n).get("su", 0) for n in current_names)
         return {
             "action": action, "desc": desc,
             "recommended_name": None, "recommended_su": current_su,
@@ -223,7 +232,7 @@ def auto_recommend(prop_id: str, up2: float, width_up: float, depth_up: float,
     if prop_id in MANUAL_OVERRIDES:
         action, desc = MANUAL_OVERRIDES[prop_id]
         current_names = [s.get("buildingName", "") for s in current_structs if s.get("buildingName")]
-        current_su = sum(STRUCTURES.get(n, {}).get("su", 0) for n in current_names)
+        current_su = sum(placed_structure(n).get("su", 0) for n in current_names)
         return {
             "action": action,
             "desc": desc,
@@ -256,7 +265,7 @@ def auto_recommend(prop_id: str, up2: float, width_up: float, depth_up: float,
         }
 
     current_names = [s.get("buildingName", "") for s in current_structs if s.get("buildingName")]
-    current_su = sum(STRUCTURES.get(n, {}).get("su", 0) for n in current_names)
+    current_su = sum(placed_structure(n).get("su", 0) for n in current_names)
 
     best_svc = best_service_for_zone(up2, width_up, zone, neighborhood_counts, depth_up)
     best_su = best_svc["su"] if best_svc else 0
@@ -378,7 +387,7 @@ def auto_recommend(prop_id: str, up2: float, width_up: float, depth_up: float,
             "depth_up": depth_up,
         }
 
-    has_good_service = any(STRUCTURES.get(n, {}).get("su", 0) >= best_su * 0.7 for n in current_names)
+    has_good_service = any(placed_structure(n).get("su", 0) >= best_su * 0.7 for n in current_names)
     if not has_good_service and best_name and su_gain >= 8:
         current_str = ", ".join(current_names)
         desc = (f"{up2} UP² ({width_up}^ × {depth_up}^) | "

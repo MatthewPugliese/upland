@@ -35,8 +35,10 @@ header .logo {
 
 header .header-nav {
     display: flex;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 8px 16px;
     margin-left: auto;
+    justify-content: flex-end;
 }
 
 header .header-nav a {
@@ -381,13 +383,42 @@ main {
     line-height: 1.5;
 }
 
-/* Footer */
+/* Footer — one lot line: the name is the address, the sentence is the ask. */
 footer {
-    padding: 16px 24px;
-    text-align: center;
-    font-size: 12px;
-    color: #999;
-    border-top: 1px solid #eee;
+    padding: 18px 24px 26px;
+    text-align: left;
+    border-top: 2px solid #1C3D5A;
+}
+
+footer .support-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 1.25rem;
+    max-width: 72ch;
+    margin: 0;
+}
+
+footer .support-name {
+    font-family: "Palatino Linotype", Palatino, "Iowan Old Style", Georgia, serif;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #1C3D5A;
+}
+
+footer .support-ask {
+    font-size: 15px;
+    line-height: 1.45;
+    color: #243028;
+}
+
+footer .support-note {
+    margin: 6px 0 0;
+    max-width: 68ch;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #3D4A46;
 }
 
 /* Responsive */
