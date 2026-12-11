@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Earnings — UplandScope{% endblock %}
+
+{% block head %}
+<style>
+    .form-group input[type="number"],
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid #d0d5dd;
+        border-radius: 8px;
+        font-size: 15px;
+        font-family: inherit;
+        background: white;
+        box-sizing: border-box;
+    }
+    .form-group textarea { min-height: 88px; resize: vertical; }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #4a90d9;
+        box-shadow: 0 0 0 3px rgba(74,144,217,.12);
+    }
+    .check-row {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        font-size: 14px;
+        color: #444;
+        margin: 4px 0 16px;
+    }
+    .sample-row { margin-top: 8px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Earnings</h2>
+    <p class="card-subtitle">Spend a UPX budget on mints and buys that raise passive earnings. A collection that is already full can still be the better buy.</p>
+
+    {% if error %}
+    <div class="error-msg">{{ error }}</div>
+    {% endif %}
+
+    <form action="/earnings/run" method="POST" class="sample-row">
+        <input type="hidden" name="mode" value="sample">
+        <button type="submit" class="btn-primary" id="sampleBtn">Run the sample portfolio</button>
+        <p class="field-note">Oak Street is already full. Pine Corner needs one more property. The budget is 800,000 UPX at a 10% season rate. The sample shows an upgrade beating a finish, and buying both winning overall.</p>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Your account</h2>
+    <p class="card-subtitle">Reads your UPX and properties, then looks up what is for sale on the streets you already own. The first run can take a few minutes.</p>
+
+    <form action="/earnings/run" method="POST" id="accountForm">
+        <input type="hidden" name="mode" value="account">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="eos_account">Appchain account</label>
+                <input type="text" id="eos_account" name="eos_account"
+                       placeholder="e.g. vo1dsqp3qmce"
+                       value="{{ submitted.eos_account if submitted is not none else 'vo1dsqp3qmce' }}"
+                       required>
+            </div>
+            <div class="form-group">
+                <label for="budget">UPX budget <span class="optional">(blank uses the chain balance)</span></label>
+                <input type="number" id="budget" name="budget" min="1" step="1"
+                       placeholder="800000"
+                       value="{{ submitted.budget if submitted is not none else '' }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="annual_rate">Season rate</label>
+                <select id="annual_rate" name="annual_rate">
+                    {% set rate = submitted.annual_rate if submitted is not none else '14.70' %}
+                    <option value="4.90" {% if rate == '4.90' %}selected{% endif %}>4.90% — no missions</option>
+                    <option value="5.88" {% if rate == '5.88' %}selected{% endif %}>5.88% — 1 mission</option>
+                    <option value="7.35" {% if rate == '7.35' %}selected{% endif %}>7.35% — 2 missions</option>
+                    <option value="9.80" {% if rate == '9.80' %}selected{% endif %}>9.80% — 3 missions</option>
+                    <option value="12.25" {% if rate == '12.25' %}selected{% endif %}>12.25% — 4 missions</option>
+                    <option value="14.70" {% if rate == '14.70' %}selected{% endif %}>14.70% — 5 missions</option>
+                    <option value="15.20" {% if rate == '15.20' %}selected{% endif %}>15.20% — every mission</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="max_properties">Property limit</label>
+                <input type="number" id="max_properties" name="max_properties"
+                       min="1" max="400" step="1"
+                       value="{{ submitted.max_properties if submitted is not none else '100' }}">
+            </div>
+        </div>
+        <p class="field-note">Buying a property does not change the season rate. A short property limit can make a full collection look unfinished. The search uses the streets where you own the most properties.</p>
+
+        <button type="submit" class="btn-primary" id="accountBtn">Find buys</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById("accountForm").addEventListener("submit", function() {
+    var btn = document.getElementById("accountBtn");
+    btn.disabled = true;
+    btn.textContent = "Looking up listings…";
+});
+document.querySelector(".sample-row").addEventListener("submit", function() {
+    var btn = document.getElementById("sampleBtn");
+    btn.disabled = true;
+    btn.textContent = "Running the sample…";
+});
+</script>
+{% endblock %}

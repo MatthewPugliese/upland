@@ -191,6 +191,32 @@ def optimizer_run():
         return render_template("optimizer.html", error=f"Error: {e}")
 
 
+# ── Earnings ───────────────────────────────────────────────────────────────
+
+@app.route("/earnings")
+def earnings_page():
+    return render_template("earnings.html", error=None, submitted=None)
+
+
+@app.route("/earnings/run", methods=["POST"])
+def earnings_run():
+    from earnings_view import run_from_form
+
+    try:
+        page = run_from_form(request.form)
+        return render_template("earnings_results.html", page=page)
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        submitted = {
+            "eos_account": request.form.get("eos_account", ""),
+            "budget": request.form.get("budget", ""),
+            "annual_rate": request.form.get("annual_rate", "14.70"),
+            "max_properties": request.form.get("max_properties", "100"),
+        }
+        return render_template("earnings.html", error=str(e), submitted=submitted)
+
+
 # ── Collection Tracker ─────────────────────────────────────────────────────
 
 @app.route("/collections")

@@ -1,6 +1,7 @@
 """Floor price uses stored listings and does not call Upland when they exist."""
 
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,6 +13,24 @@ sys.path.insert(0, str(ROOT / "webapp"))
 
 import listings_db as db  # noqa: E402
 import floor_price  # noqa: E402
+
+
+class FloorImportTests(unittest.TestCase):
+    def test_public_pages_do_not_load_the_developers_client(self):
+        code = (
+            "import sys\n"
+            "from pathlib import Path\n"
+            f"root = Path({str(ROOT)!r})\n"
+            "sys.path[:0] = [str(root / 'webapp'), str(root / 'scraper'), str(root / 'optimizer')]\n"
+            "import floor_price\n"
+            "import valuation\n"
+            "import deals\n"
+            "import listings_view\n"
+            "import economy\n"
+            "assert 'neighborhood_map' not in sys.modules\n"
+        )
+        done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
 
 
 class FloorSnapshotTests(unittest.TestCase):

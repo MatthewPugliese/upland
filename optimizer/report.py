@@ -19,10 +19,9 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
-from structure_fitter import STRUCTURES
 from known_builds import apply_missing_builds
 from structure_cache import load_preferred_structures
-from recommender import ACTION_SORT, auto_recommend, compute_lu_balance
+from recommender import ACTION_SORT, auto_recommend, compute_lu_balance, placed_structure
 
 ZONE_COLORS = {
     "commercial":  "#E74C3C",
@@ -75,7 +74,7 @@ def build_rows(props, structures, user_ids, api_dims, prop_zones, neighborhood_c
         )
 
         current_lu = sum(
-            STRUCTURES.get(n, {}).get("living_units", 0)
+            placed_structure(n).get("living_units", 0)
             for n in rec["current_names"]
         )
 

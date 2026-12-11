@@ -7,6 +7,8 @@ RUN pip install --no-cache-dir -r requirements-light.txt
 
 COPY optimizer/ /app/optimizer/
 COPY scraper/ /app/scraper/
+COPY earnings/ /app/earnings/
+COPY examples/ /app/examples/
 COPY webapp/ /app/webapp/
 
 RUN mkdir -p /app/webapp/cache /app/webapp/maps

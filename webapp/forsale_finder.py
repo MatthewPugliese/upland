@@ -27,9 +27,25 @@ FORSALE_CACHE_DIR = CACHE_DIR / "forsale"
 FORSALE_CACHE_DIR.mkdir(parents=True, exist_ok=True)
 FORSALE_CACHE_TTL = 1800  # 30 minutes
 
-# Import from neighborhood_map
+# Floor and valuation import this module. The developers client refuses to
+# load without its credential, so bind it on a city scan, not at import.
 sys.path.insert(0, str(SCRIPT_DIR.parent / "optimizer"))
-from neighborhood_map import upland_get, _search_city_by_street, _street_to_search_term
+_UNBOUND = object()
+upland_get = _UNBOUND
+_search_city_by_street = _UNBOUND
+_street_to_search_term = _UNBOUND
+
+
+def _developer(attr):
+    current = globals()[attr]
+    if current is not _UNBOUND:
+        return current
+    import neighborhood_map
+    for name in ("upland_get", "_search_city_by_street", "_street_to_search_term"):
+        if globals()[name] is _UNBOUND:
+            globals()[name] = getattr(neighborhood_map, name)
+    return globals()[attr]
+
 
 SUPPORTABLE_TYPES = {"street_city", "street", "neighborhood_city", "neighborhood", "place"}
 
@@ -180,7 +196,8 @@ def _get_neighborhood_candidates(parsed_req: dict, city_id: int) -> list:
     print(f"[forsale] Scanning city {city_id} for neighborhood '{hood_name}'...")
     found = []
     hood_upper = hood_name.upper()
-    first = upland_get("/properties", {"cityId": city_id, "currentPage": 1, "pageSize": 100})
+    get = _developer("upland_get")
+    first = get("/properties", {"cityId": city_id, "currentPage": 1, "pageSize": 100})
     total = first.get("totalResults") or 0
     max_pages = min(30, -(-total // 100))  # cap at 3000 props to avoid slow scans
 
@@ -192,7 +209,7 @@ def _get_neighborhood_candidates(parsed_req: dict, city_id: int) -> list:
             found.append(p)
 
     for page in range(2, max_pages + 1):
-        data = upland_get("/properties", {"cityId": city_id, "currentPage": page, "pageSize": 100})
+        data = get("/properties", {"cityId": city_id, "currentPage": page, "pageSize": 100})
         for p in data.get("results", []):
             nh = ((p.get("neighborhood") or {}).get("name") or "").upper()
             if nh and (hood_upper in nh or nh in hood_upper):
@@ -216,9 +233,9 @@ def _get_street_candidates(parsed_req: dict, city_id: int) -> list:
     if not street:
         return []
 
-    search_term = _street_to_search_term(street)
+    search_term = _developer("_street_to_search_term")(street)
     print(f"[forsale] Searching street '{search_term}' in city {city_id}...")
-    return _search_city_by_street(city_id, search_term)
+    return _developer("_search_city_by_street")(city_id, search_term)
 
 
 def _read_forsale_cache(cache_path: Path):

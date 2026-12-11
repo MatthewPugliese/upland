@@ -43,7 +43,9 @@ SU_TARGETS = {
     "transportation":0.05,
 }
 
-# Buildings not in structure_fitter that we recognize from the API
+# Buildings not in structure_fitter that we recognize from the API.
+# Store drops below have a published Service Unit value and no measured lot
+# size, so the fitter must not offer them.
 _EXTRA_BUILDINGS = {
     "Family Home":                      {"type": "residential", "living_units": 2, "su": 0},
     "East Coast Modular Apartments: Pharmacy": {"type": "service", "living_units": 0, "su": 5, "su_cat": "public"},
@@ -51,6 +53,55 @@ _EXTRA_BUILDINGS = {
     "Medium Showroom II":               {"type": "commerce", "living_units": 0, "su": 0},
     "Large Showroom I":                 {"type": "commerce", "living_units": 0, "su": 0},
     "Speedway Structure - Medium":      {"type": "special", "living_units": 0, "su": 0},
+    "The Cinnamon Swirl Kiosk":         {"type": "service", "living_units": 0, "su": 1, "su_cat": "entertainment"},
+    "The Black Iron Forge":             {"type": "service", "living_units": 0, "su": 1, "su_cat": "essential"},
+    "The Tick & Tock Clockworks":       {"type": "service", "living_units": 0, "su": 2, "su_cat": "essential"},
+    "The Lantern & Wick Shoppe":        {"type": "service", "living_units": 0, "su": 3, "su_cat": "essential"},
+    "The Crepe Corner":                 {"type": "service", "living_units": 0, "su": 1, "su_cat": "entertainment"},
+    "QuickCash ATM":                    {"type": "service", "living_units": 0, "su": 1, "su_cat": "essential"},
+    "City Public Restrooms":            {"type": "service", "living_units": 0, "su": 2, "su_cat": "public"},
+    "Field & Supply":                   {"type": "service", "living_units": 0, "su": 3, "su_cat": "essential"},
+    "Burger Pavilion":                  {"type": "service", "living_units": 0, "su": 1, "su_cat": "entertainment"},
+    "Gingerbread Bakery":               {"type": "service", "living_units": 0, "su": 1, "su_cat": "essential"},
+    "Wonderland Cocoa House":           {"type": "service", "living_units": 0, "su": 2, "su_cat": "entertainment"},
+    "Royal Nutcracker Shop":            {"type": "service", "living_units": 0, "su": 2, "su_cat": "essential"},
+    "European Cocoa Kiosk":             {"type": "service", "living_units": 0, "su": 1, "su_cat": "entertainment"},
+    "Alpine Little Elf Toy Shop":       {"type": "service", "living_units": 0, "su": 2, "su_cat": "essential"},
+    "Alpine Snowflake Glassworks":      {"type": "service", "living_units": 0, "su": 2, "su_cat": "essential"},
+    "Alpine Jingle Bell Foundry":       {"type": "service", "living_units": 0, "su": 2, "su_cat": "essential"},
+    "The Twisted Pretzel":              {"type": "service", "living_units": 0, "su": 1, "su_cat": "entertainment"},
+    "Stitch & Spell Tailors":           {"type": "service", "living_units": 0, "su": 2, "su_cat": "essential"},
+    "The Tipsy Pilgrim Tavern":         {"type": "service", "living_units": 0, "su": 3, "su_cat": "entertainment"},
+    "Sugar & Spell Candy Shop":         {"type": "service", "living_units": 0, "su": 4, "su_cat": "essential"},
+    "STEM Foundry":                     {"type": "service", "living_units": 0, "su": 27, "su_cat": "public"},
+    "UPX Mint":                         {"type": "service", "living_units": 0, "su": 28, "su_cat": "public"},
+    "Sparklet Refinery":                {"type": "service", "living_units": 0, "su": 27, "su_cat": "public"},
+    "Regal Roots Salon":                {"type": "service", "living_units": 0, "su": 4, "su_cat": "essential"},
+    "Pure Pose Yoga":                   {"type": "service", "living_units": 0, "su": 5, "su_cat": "essential"},
+    "Regional Hospital":                {"type": "service", "living_units": 0, "su": 112, "su_cat": "public"},
+    "The Crooked Cod":                  {"type": "service", "living_units": 0, "su": 1, "su_cat": "entertainment"},
+    "Cobweb & Co Antiques":             {"type": "service", "living_units": 0, "su": 2, "su_cat": "essential"},
+    "The Tipsy Teapot Cafe":            {"type": "service", "living_units": 0, "su": 4, "su_cat": "entertainment"},
+    "The Grimwood Hotel":               {"type": "service", "living_units": 0, "su": 21, "su_cat": "essential"},
+    "Salem Shawarma Kiosk":             {"type": "service", "living_units": 0, "su": 1, "su_cat": "entertainment"},
+    "Black Cat Curiosities Shop":       {"type": "service", "living_units": 0, "su": 1, "su_cat": "entertainment"},
+    "Olde Wonder Toys":                 {"type": "service", "living_units": 0, "su": 3, "su_cat": "entertainment"},
+    "Old Crow Farm Market":             {"type": "service", "living_units": 0, "su": 3, "su_cat": "essential"},
+    "Mother Cluckers Chicken":          {"type": "service", "living_units": 0, "su": 1, "su_cat": "entertainment"},
+    "Madame Moon's Fortune Telling":    {"type": "service", "living_units": 0, "su": 3, "su_cat": "entertainment"},
+    "Grimwood Apothecary":              {"type": "service", "living_units": 0, "su": 4, "su_cat": "essential"},
+    "The Happy Harvest Cider House":    {"type": "service", "living_units": 0, "su": 4, "su_cat": "entertainment"},
+    "The Hollow Grave Funeral Home":    {"type": "service", "living_units": 0, "su": 4, "su_cat": "public"},
+    "More Than Three Bottles Condiment Kiosk": {"type": "service", "living_units": 0, "su": 1, "su_cat": "entertainment"},
+    "Crooked Coffin Workshop":          {"type": "service", "living_units": 0, "su": 3, "su_cat": "essential"},
+    "Haunted Ghost Tour House":         {"type": "service", "living_units": 0, "su": 5, "su_cat": "entertainment"},
+    "Grim Hollow Tombstone Makers":     {"type": "service", "living_units": 0, "su": 7, "su_cat": "essential"},
+    "The Sugar Ring Donut Kiosk":       {"type": "service", "living_units": 0, "su": 1, "su_cat": "entertainment"},
+    "The Dusty Tome Bookshop":          {"type": "service", "living_units": 0, "su": 3, "su_cat": "essential"},
+    "The Patchwork Hearth Quilt Shop":  {"type": "service", "living_units": 0, "su": 4, "su_cat": "essential"},
+    "The Willowbrook Grist Mill":       {"type": "service", "living_units": 0, "su": 5, "su_cat": "essential"},
+    "Uppie Research Lab":               {"type": "service", "living_units": 0, "su": 11, "su_cat": "public"},
+    "Uppie Research Center":            {"type": "service", "living_units": 0, "su": 37, "su_cat": "public"},
 }
 
 
@@ -59,9 +110,11 @@ def _lookup(name: str) -> dict:
         return STRUCTURES[name]
     if name in _EXTRA_BUILDINGS:
         return _EXTRA_BUILDINGS[name]
-    # Partial match for modular/variant names
+    # "Micro Factory I" is the Micro Factory. "Gingerbread Bakery" is not the Bakery.
+    folded = name.lower().strip()
     for key, info in STRUCTURES.items():
-        if key.lower() in name.lower() or name.lower() in key.lower():
+        head = key.lower()
+        if folded.startswith(head + " ") or folded.startswith(head + "("):
             return info
     return {}
 
